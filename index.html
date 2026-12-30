@@ -43,7 +43,7 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--
 <circle cx="160" cy="160" r="117" fill="none" stroke="#555" stroke-dasharray="1 7"/>
 <circle cx="160" cy="160" r="108" fill="none" stroke="#252525"/>
 <g class="rot"><circle cx="160" cy="160" r="130" fill="none" stroke="url(#neon)" stroke-width="4" stroke-dasharray="125 692" stroke-linecap="round"/><circle cx="290" cy="160" r="4" fill="white"/></g>
-<text x="160" y="122" fill="#aaa" font-size="10" letter-spacing="1" text-anchor="middle" data-t="ringLabel">ДЕМОНСТРАЦІЙНЕ ЗНАЧЕННЯ</text>
+
 <text x="160" y="177" fill="#fff" font-size="57" font-weight="600" text-anchor="middle" font-variant-numeric="tabular-nums">42.50</text>
 </svg>
 <p class="muted center home-caption" data-t="demoNote"></p>
@@ -97,69 +97,26 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--
 <script>
 'use strict';
 const strings={
-uk:{home:'Головна',history:'Історія',profile:'Профіль',navigation:'Навігація',ringLabel:'ДЕМОНСТРАЦІЙНЕ ЗНАЧЕННЯ',demoNote:'Локальний макет · дані умовні',openForm:'Відкрити демо-форму',all:'Усі',active:'Активні',completed:'Завершені',filterLabel:'Фільтр записів',sampleNote:'Вигадані записи для перевірки дизайну',user:'Демо-користувач',personal:'Особисті дані',language:'Мова',support:'Підтримка',close:'Закрити',name:'Кількість',comment:'Коментар',option:'Час на виконання',namePlaceholder:'Наприклад, 500',commentPlaceholder:'Необов’язково',preview:'Переглянути',privacy:'Лише локальний перегляд. Дані не зберігаються та не надсилаються.',form:'Демо-форма',result:'Попередній перегляд',done:'Готово',empty:'Немає записів',personalText:'Демонстраційний профіль. Реальні персональні дані не підключені.',supportText:'Це автономний макет. Канал підтримки не підключено.',record:'Демо-запис',recordDetails:'Це вигаданий запис для перевірки інтерфейсу.',date:'Дата'},
-en:{home:'Home',history:'History',profile:'Profile',navigation:'Navigation',ringLabel:'DEMO VALUE',demoNote:'Local prototype · sample data',openForm:'Open demo form',all:'All',active:'Active',completed:'Completed',filterLabel:'Record filter',sampleNote:'Fictional records for interface testing',user:'Demo user',personal:'Personal information',language:'Language',support:'Support',close:'Close',name:'Quantity',comment:'Comment',option:'Completion time',namePlaceholder:'e.g. 500',commentPlaceholder:'Optional',preview:'Preview',privacy:'Local preview only. Data is not saved or sent.',form:'Demo form',result:'Preview',done:'Done',empty:'No records',personalText:'Demonstration profile. No real personal data is connected.',supportText:'This is a standalone prototype. Support is not connected.',record:'Sample record',recordDetails:'This fictional record is for interface testing.',date:'Date'}
+uk:{home:'Головна',history:'Історія',profile:'Профіль',navigation:'Навігація',ringLabel:'',demoNote:'Локальний макет · дані умовні',openForm:'Відкрити демо-форму',all:'Усі',active:'Активні',completed:'Завершені',filterLabel:'Фільтр записів',sampleNote:'Вигадані записи для перевірки дизайну',user:'Демо-користувач',personal:'Особисті дані',language:'Мова',support:'Підтримка',close:'Закрити',name:'Кількість',comment:'Коментар',option:'Час на виконання',namePlaceholder:'Наприклад, 500',commentPlaceholder:'Необов’язково',preview:'Переглянути',privacy:'Лише локальний перегляд. Дані не зберігаються та не надсилаються.',form:'Демо-форма',result:'Попередній перегляд',done:'Готово',empty:'Немає записів',personalText:'Демонстраційний профіль. Реальні персональні дані не підключені.',supportText:'Це автономний макет. Канал підтримки не підключено.',record:'Демо-запис',recordDetails:'Це вигаданий запис для перевірки інтерфейсу.',date:'Дата'},
+en:{home:'Home',history:'History',profile:'Profile',navigation:'Navigation',ringLabel:'',demoNote:'Local prototype · sample data',openForm:'Open demo form',all:'All',active:'Active',completed:'Completed',filterLabel:'Record filter',sampleNote:'Fictional records for interface testing',user:'Demo user',personal:'Personal information',language:'Language',support:'Support',close:'Close',name:'Quantity',comment:'Comment',option:'Completion time',namePlaceholder:'e.g. 500',commentPlaceholder:'Optional',preview:'Preview',privacy:'Local preview only. Data is not saved or sent.',form:'Demo form',result:'Preview',done:'Done',empty:'No records',personalText:'Demonstration profile. No real personal data is connected.',supportText:'This is a standalone prototype. Support is not connected.',record:'Sample record',recordDetails:'This fictional record is for interface testing.',date:'Date'}
 };
 let lang='uk';try{if(localStorage.getItem('demoLanguage')==='en')lang='en'}catch(e){}
 let page='home',filter='all',lastFocus=null,sheetKey='',sheetData=null;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const t=k=>strings[lang][k]||k;
-const defaultRecords=[{id:'003',status:'active',date:'28.12.2026'},{id:'002',status:'completed',date:'27.12.2026'},{id:'001',status:'completed',date:'26.12.2026'}];
-
-const records = [...defaultRecords];
-try {
-  const saved = JSON.parse(
-    localStorage.getItem('demoHistory') || 'null'
-  );
-  if (Array.isArray(saved)) {
-    records.splice(0, records.length, ...saved);
-  }
-} catch(e) {}
-
+const records=[{id:'003',status:'active',date:'28.12.2026'},{id:'002',status:'completed',date:'27.12.2026'},{id:'001',status:'completed',date:'26.12.2026'}];
 function translate(root=document){root.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));root.querySelectorAll('[data-placeholder]').forEach(e=>e.placeholder=t(e.dataset.placeholder));root.querySelectorAll('[data-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.aria)));}
 function make(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function renderRecords(){const list=$('#records');list.replaceChildren();const visible=records.filter(x=>filter==='all'||x.status===filter);if(!visible.length)list.append(make('div','empty',t('empty')));visible.forEach(r=>{const b=make('button','record'),row=make('div','record-row');row.append(make('span','record-title',t('record')+' #'+r.id),make('span','status',t(r.status)));b.append(row,make('div','muted record-date',r.date));b.onclick=()=>openSheet('record',r);list.append(b)})}
 function setPage(p){page=p;$$('.screen').forEach(e=>e.hidden=e.id!==p);$$('[data-tab]').forEach(e=>{if(e.dataset.tab===p)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});$('#page-title').textContent=p==='home'?'':t(p);$('#menu').hidden=p==='profile';if(p==='history')renderRecords();window.scrollTo(0,0)}
 function setLang(l){lang=l;document.documentElement.lang=l;try{localStorage.setItem('demoLanguage',l)}catch(e){}translate();$$('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===l)));setPage(page)}
 function detail(label,value){const p=make('div','panel');p.append(make('div','field-label',label),make('div','detail-p',value));p.style.marginBottom='10px';return p}
-function doneButton(){const b=make('button','primary',t('done'));b.onclick=()=>{
-  if(sheetKey==='result'){
-    records.unshift({
-      id: String(Date.now()).slice(-6),
-      status: 'active',
-      date: new Date().toLocaleDateString('uk-UA')
-    });
-    try {
-      localStorage.setItem(
-        'demoHistory', JSON.stringify(records)
-      );
-    } catch(e) {}
-    renderRecords();
-  }
-  closeSheet();
-};return b}
+function doneButton(){const b=make('button','primary',t('done'));b.onclick=closeSheet;return b}
 function renderSheet(){const content=$('#sheet-content');content.replaceChildren();$('#sheet-title').textContent=t(sheetKey==='record'?'record':sheetKey)+(sheetKey==='record'?' #'+sheetData.id:'');if(sheetKey==='form'){content.append($('#form-template').content.cloneNode(true));translate(content);$('#demo-form').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.currentTarget);sheetKey='result';sheetData={name:String(d.get('name')),comment:String(d.get('comment')),option:String(d.get('option'))};renderSheet();$('#close').focus()});return}
 if(sheetKey==='result'){content.append(detail(t('name'),sheetData.name),detail(t('comment'),sheetData.comment||'—'),detail(t('option'),sheetData.option),make('p','notice',t('privacy')))}
 else if(sheetKey==='record'){content.append(detail(t('date'),sheetData.date),make('p','muted',t(sheetData.status)),make('p','muted',t('recordDetails')))}
 else content.append(make('p','muted',t(sheetKey==='personal'?'personalText':'supportText')));
-const actions=make('div','sheet-actions');if(sheetKey==='record' && sheetData.status==='active'){
-  const btn=make('button','primary',
-    lang==='uk'?'Завершити тест':'Complete test');
-
-  btn.onclick=()=>{
-    sheetData.status='completed';
-    try {
-      localStorage.setItem(
-        'demoHistory',JSON.stringify(records)
-      );
-    } catch(e) {}
-    renderRecords();
-    closeSheet();
-  };
-
-  actions.append(btn);
-}
-actions.append(doneButton());content.append(actions)}
+const actions=make('div','sheet-actions');actions.append(doneButton());content.append(actions)}
 function openSheet(k,d=null){lastFocus=document.activeElement;sheetKey=k;sheetData=d;renderSheet();$('#sheet').inert=false;$('#sheet').classList.add('open');$('#overlay').classList.add('open');$('#app').inert=true;document.body.classList.add('scroll-lock');$('#close').focus()}
 function closeSheet(){if(!$('#sheet').classList.contains('open'))return;$('#sheet').classList.remove('open');$('#overlay').classList.remove('open');$('#sheet').inert=true;$('#app').inert=false;document.body.classList.remove('scroll-lock');$('#sheet-content').replaceChildren();sheetData=null;sheetKey='';lastFocus?.focus()}
 $$('[data-tab]').forEach(b=>b.onclick=()=>setPage(b.dataset.tab));$$('[data-lang]').forEach(b=>b.onclick=async()=>{
